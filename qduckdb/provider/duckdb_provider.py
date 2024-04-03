@@ -70,6 +70,8 @@ class DuckdbProvider(QgsVectorDataProvider):
         self._fields = None
         self._feature_count = None
         self._primary_key = None
+        self._table_without_geom = None
+
         try:
             self._path, self._table, self._epsg, self._sql = self.ddb_wrapper.parse_uri(
                 uri
@@ -237,14 +239,17 @@ class DuckdbProvider(QgsVectorDataProvider):
                         break
 
             if not self._column_geom:
-                PlgLogger.log(
-                    message=self.tr(
-                        "The table does not contain any geometry columns, so the table cannot be displayed."
-                    ),
-                    log_level=2,
-                    push=True,
-                    duration=10,
-                )
+                # PlgLogger.log(
+                #     message=self.tr(
+                #         "The table does not contain any geometry columns, so the table cannot be displayed."
+                #     ),
+                #     log_level=2,
+                #     push=True,
+                #     duration=10,
+                # )
+                self._table_without_geom = True
+            else:
+                self._table_without_geom = False
 
         return self._column_geom
 

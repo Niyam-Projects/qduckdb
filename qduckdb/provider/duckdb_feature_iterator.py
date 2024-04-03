@@ -50,7 +50,8 @@ class DuckdbFeatureIterator(QgsAbstractFeatureIterator):
         if not self._provider.isValid():
             return
 
-        geom_column = self._provider.get_geometry_column()
+        if not self._provider._table_without_geom:
+            geom_column = self._provider.get_geometry_column()
 
         # Create the list of fields that need to be retrieved
         if self._request.flags() & QgsFeatureRequest.Flag.SubsetOfAttributes:
@@ -64,7 +65,9 @@ class DuckdbFeatureIterator(QgsAbstractFeatureIterator):
         fields_name_for_query = ", ".join(list_field_names)
         if fields_name_for_query:
             fields_name_for_query += ","
-        self.index_geom_column = len(list_field_names)
+
+        if not self._provider._table_without_geom:
+            self.index_geom_column = len(list_field_names)
 
         # Create fid/fids list
         feature_id_list = None
@@ -80,21 +83,22 @@ class DuckdbFeatureIterator(QgsAbstractFeatureIterator):
 
         where_clause = ""
 
-        if feature_id_list and not filter_rect.isNull():
-            if self._provider.primary_key() == -1:
-                where_clause = (
-                    f"where st_intersects({geom_column}, "
-                    f"st_geomfromtext('{filter_rect.asWktPolygon()}'))"
-                    f"and index in {tuple(feature_id_list)}"
-                )
+        if not self._provider._table_without_geom:
+            if feature_id_list and not filter_rect.isNull():
+                if self._provider.primary_key() == -1:
+                    where_clause = (
+                        f"where st_intersects({geom_column}, "
+                        f"st_geomfromtext('{filter_rect.asWktPolygon()}'))"
+                        f"and index in {tuple(feature_id_list)}"
+                    )
 
-            else:
-                primary_key_name = list_field_names[self._provider.primary_key()]
-                where_clause = (
-                    f"where st_intersects({geom_column}, "
-                    f"st_geomfromtext('{filter_rect.asWktPolygon()}'))"
-                    f"and {primary_key_name} in {tuple(feature_id_list)}"
-                )
+                else:
+                    primary_key_name = list_field_names[self._provider.primary_key()]
+                    where_clause = (
+                        f"where st_intersects({geom_column}, "
+                        f"st_geomfromtext('{filter_rect.asWktPolygon()}'))"
+                        f"and {primary_key_name} in {tuple(feature_id_list)}"
+                    )
 
         if feature_id_list and filter_rect.isNull():
             if self._provider.primary_key() == -1:
@@ -104,17 +108,27 @@ class DuckdbFeatureIterator(QgsAbstractFeatureIterator):
                 primary_key_name = list_field_names[self._provider.primary_key()]
                 where_clause = f"where {primary_key_name} in {tuple(feature_id_list)}"
 
-        if not filter_rect.isNull() and not feature_id_list:
-            where_clause = (
-                f"where st_intersects({geom_column}, "
-                f"st_geomfromtext('{filter_rect.asWktPolygon()}'))"
+        if not self._provider._table_without_geom:
+            if not filter_rect.isNull() and not feature_id_list:
+                where_clause = (
+                    f"where st_intersects({geom_column}, "
+                    f"st_geomfromtext('{filter_rect.asWktPolygon()}'))"
+                )
+        if not self._provider._table_without_geom:
+            self._result = self._provider.con().execute(
+                f"select * from (select {fields_name_for_query} "
+                f"st_astext({geom_column}), {geom_column}, row_number() over() as index from {self._provider._from_clause}) "
+                f"{where_clause} order by index"
             )
 
-        self._result = self._provider.con().execute(
-            f"select * from (select {fields_name_for_query} "
-            f"st_astext({geom_column}), {geom_column}, row_number() over() as index from {self._provider._from_clause}) "
-            f"{where_clause} order by index"
-        )
+        else:
+            self._request.setFlags(QgsFeatureRequest.NoGeometry)
+            self._result = self._provider.con().execute(
+                f"select * from (select {fields_name_for_query} "
+                f"row_number() over() as index from {self._provider._from_clause}) "
+                f"{where_clause} order by index"
+            )
+
         self._index = 0
 
     def fetchFeature(self, f: QgsFeature) -> bool:
