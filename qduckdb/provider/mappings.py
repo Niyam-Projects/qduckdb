@@ -19,6 +19,7 @@ mapping_duckdb_qgis_type = {
     "FLOAT": QVariant.Double,
     "INTEGER": QVariant.Int,
     "TIMESTAMP": QVariant.DateTime,
+    "TIME": QVariant.String,
     "VARCHAR": QVariant.String,
     # Type used for custom sql when table is not created
     # Not difference betwenn float and integer so all the numeric field are NUMBER
