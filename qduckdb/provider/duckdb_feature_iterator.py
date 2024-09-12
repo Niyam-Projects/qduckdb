@@ -3,6 +3,8 @@ from __future__ import (
     annotations,  # used to manage type annotation for method that return Self in Python < 3.11
 )
 
+from PyQt5.QtCore import QDate, QDateTime, QTime
+
 # PyQGIS
 from qgis.core import (
     QgsAbstractFeatureIterator,
@@ -12,6 +14,7 @@ from qgis.core import (
     QgsFeatureRequest,
     QgsGeometry,
 )
+from qgis.PyQt.QtCore import QMetaType
 
 # plugin
 from qduckdb.provider import duckdb_feature_source, duckdb_provider
@@ -218,12 +221,34 @@ class DuckdbFeatureIterator(QgsAbstractFeatureIterator):
 
         f.setId(next_result[-1])
 
+        conversion_functions = {
+            QMetaType.QDate: QDate,
+            QMetaType.QTime: QTime,
+            QMetaType.QDateTime: QDateTime,
+        }
+
         # set attributes
         if self._request_sub_attributes:
             for idx, attr_idx in enumerate(self._request.subsetOfAttributes()):
-                f.setAttribute(attr_idx, next_result[idx])
+                attribute = next_result[idx]
+
+                # The date, time and datetime attributes require a version to a Qt object.
+                for field_type, converter in conversion_functions.items():
+                    if idx in self._provider.get_field_index_by_type(field_type):
+                        attribute = converter(attribute)
+
+                f.setAttribute(attr_idx, attribute)
         else:
-            f.setAttributes(list(next_result[: self.index_geom_column]))
+            list_attributes = list(next_result[: self.index_geom_column])
+
+            # The date, time and datetime attributes require a version to a Qt object.
+            for field_type, converter in conversion_functions.items():
+                indices = self._provider.get_field_index_by_type(field_type)
+                if indices:
+                    for index in indices:
+                        list_attributes[index] = converter(list_attributes[index])
+
+            f.setAttributes(list_attributes)
 
         self._index += 1
         return True
