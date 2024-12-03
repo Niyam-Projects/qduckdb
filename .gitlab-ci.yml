@@ -64,12 +64,6 @@ tests:build_base:
   image: python:${PYTHON_MINIMAL_VERSION}-slim-bullseye
   tags:
     - oslandia_docker
-  rules:
-    - changes:
-        - "tests/fixtures/*.py"
-        - "tests/fixtures/*.sql"
-        - "tests/fixtures/*.csv"
-        - ".gitlab-ci.yml"
   script:
     - python3 -m pip install -U -r requirements/embedded.txt
     - python3 tests/fixtures/build_unitests_database.py
