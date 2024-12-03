@@ -59,6 +59,19 @@ flake8:
     - flake8 $PROJECT_FOLDER --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
 
 # -- TEST JOBS --------------------------------------------------------------------------
+tests:build_base:
+  stage: build
+  image: python:${PYTHON_MINIMAL_VERSION}-slim-bullseye
+  tags:
+    - oslandia_docker
+  script:
+    - python3 -m pip install -U -r requirements/embedded.txt
+    - python3 tests/fixtures/build_unitests_database.py
+  artifacts:
+    paths:
+      - tests/fixtures/unitests_database.db
+  when: always
+
 tests:unit:
   stage: 🤞 test
   image: python:${PYTHON_MINIMAL_VERSION}-slim-bullseye
