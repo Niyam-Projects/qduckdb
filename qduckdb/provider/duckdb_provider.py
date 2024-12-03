@@ -98,7 +98,7 @@ class DuckdbProvider(QgsVectorDataProvider):
                 return
             self._from_clause = f"({self._sql})"
         else:
-            self._from_clause = self._table
+            self._from_clause = f'"{self._table}"'
 
         self.get_geometry_column()
 
@@ -196,6 +196,7 @@ class DuckdbProvider(QgsVectorDataProvider):
         """Detects the geometry type of the table, converts and return it to
         QgsWkbTypes.
         """
+
         if not self._column_geom:
             return QgsWkbTypes.NoGeometry
         if not self._wkb_type:
