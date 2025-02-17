@@ -15,6 +15,15 @@ Unreleased
 ### Removed
 
 -->
+
+## 1.4.0 - 2025-02-17
+
+- Fixed crashes when SQL queries:
+  - Ended with a space
+  - Spanned multiple lines !147
+- Changed URI separator from semicolon (`;`) to pipe (`|`) !147
+- **Breaking change**: URIs are not backward compatible due to the separator modification !147
+
 ## 1.3.1 - 2024-11-04
 
 - Upgrade to DuckDB version 1.2.0 !146
