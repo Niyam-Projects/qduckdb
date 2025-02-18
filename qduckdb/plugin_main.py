@@ -38,11 +38,14 @@ from qduckdb.toolbelt.log_handler import PlgLogger
 try:
     from qduckdb.gui.dlg_add_duckdb_layer import LoadDuckDBLayerDialog
     from qduckdb.gui.dlg_open_parquet import OpenParquetDialog
+    from qduckdb.provider.duckdb_data_item_provider import DuckdbDataItemProvider
+    from qduckdb.provider.duckdb_provider import DuckdbProvider
     from qduckdb.provider.duckdb_provider_metadata import DuckdbProviderMetadata
 
     EXTERNAL_DEPENDENCIES_AVAILABLE = True
 except ImportError:
     EXTERNAL_DEPENDENCIES_AVAILABLE = False
+
 
 # ############################################################################
 # ########## Classes ###############
@@ -191,6 +194,12 @@ class QduckdbPlugin(QduckdbBasePlugin):
 
         QgsProject.instance().layersWillBeRemoved.connect(self._on_layers_removal)
 
+        # QgsBrowser
+        self.DuckdbDataItemProvider = DuckdbDataItemProvider()
+        QgsApplication.instance().dataItemProviderRegistry().addProvider(
+            self.DuckdbDataItemProvider
+        )
+
     def unload(self):
         """Cleans up when plugin is disabled/uninstalled."""
         # -- Clean up menu
@@ -214,6 +223,11 @@ class QduckdbPlugin(QduckdbBasePlugin):
         # remove actions
         del self.action_settings
         del self.action_help
+
+        if self.DuckdbDataItemProvider:
+            QgsApplication.instance().dataItemProviderRegistry().removeProvider(
+                self.DuckdbDataItemProvider
+            )
 
     def _on_layers_removal(self, layer_ids: list[str]) -> None:
         """Disconnect duckdb database on duckdb provider removal
