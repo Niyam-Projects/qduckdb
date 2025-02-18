@@ -1,8 +1,6 @@
-<<<<<<< HEAD
-=======
->>>>>>> 42186d1 (feat: add DuckDB entry to QgsBrowser)
 from qgis.core import QgsDataCollectionItem, QgsDataItemProvider, QgsDataProvider
 from qgis.PyQt.QtGui import QIcon
+from qgis.PyQt.QtWidgets import QAction
 
 from qduckdb.__about__ import DIR_PLUGIN_ROOT
 
@@ -36,3 +34,14 @@ class DuckDBRootCollection(QgsDataCollectionItem):
         super().__init__(None, "DuckDB", "/DuckDB")
 
         self.setIcon(QIcon(str(DIR_PLUGIN_ROOT / "resources/images/logo_duckdb.png")))
+
+    def actions(self, parent):
+        actions = []
+        new_connexion = QAction(QIcon(), self.tr("New Connection…"), parent)
+        new_connexion.triggered.connect(self._open_new_connection_dialog)
+        actions.append(new_connexion)
+        return actions
+
+    def _open_new_connection_dialog(self):
+        # TODO: "Open IHM"
+        pass
