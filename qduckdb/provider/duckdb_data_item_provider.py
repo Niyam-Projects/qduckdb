@@ -1,3 +1,6 @@
+<<<<<<< HEAD
+=======
+>>>>>>> 42186d1 (feat: add DuckDB entry to QgsBrowser)
 from qgis.core import QgsDataCollectionItem, QgsDataItemProvider, QgsDataProvider
 from qgis.PyQt.QtGui import QIcon
 
