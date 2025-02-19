@@ -212,8 +212,12 @@ class DuckDbTools:
             )
             raise exc
 
-    def close(self):
-        """Close the connection stored in class attribute."""
+    def close(self, push: bool = True):
+        """Close the connection stored in class attribute.
+
+        :param push: Push the log on bar message, defaults to True
+        :type push: bool, optional
+        """
         if (
             self.is_connection_alive()
             and isinstance(self.ddb_conn, duckdb.DuckDBPyConnection)
@@ -225,7 +229,7 @@ class DuckDbTools:
                     self.database_path.resolve()
                 ),
                 log_level=2,
-                push=True,
+                push=push,
             )
             return self.ddb_conn
 
