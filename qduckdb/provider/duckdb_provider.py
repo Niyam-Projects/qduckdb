@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import weakref
-
 from qgis.core import (
     QgsCoordinateReferenceSystem,
     QgsDataProvider,
@@ -113,7 +111,6 @@ class DuckdbProvider(QgsVectorDataProvider):
         self._provider_options = providerOptions
         self._flags = flags
         self._is_valid = True
-        weakref.finalize(self, self.disconnect_database)
 
     @classmethod
     def providerKey(cls) -> str:
@@ -142,6 +139,9 @@ class DuckdbProvider(QgsVectorDataProvider):
         :rtype: list
         """
         return self._extension.split(",")
+
+    def __del__(self):
+        self.disconnect_database
 
     def install_extension(self):
         """This method installs and loads SQL extensions from the community and only load for core extensions.
