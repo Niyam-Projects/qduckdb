@@ -3,6 +3,7 @@ from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
 
 from qduckdb.__about__ import DIR_PLUGIN_ROOT
+from qduckdb.gui.dlg_add_connection_to_qgs_browser import DuckDBConnectionDialog
 
 
 class DuckdbDataItemProvider(QgsDataItemProvider):
@@ -43,5 +44,5 @@ class DuckDBRootCollection(QgsDataCollectionItem):
         return actions
 
     def _open_new_connection_dialog(self):
-        # TODO: "Open IHM"
-        pass
+        dialog = DuckDBConnectionDialog()
+        dialog.exec()
