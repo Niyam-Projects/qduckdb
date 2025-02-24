@@ -23,12 +23,12 @@ ts_files = [
 ]
 
 # Generate the translation profile
-forms = "FORMS =" + " \\ \n".join([f"\t{f}" for f in ui_files])
+forms = "FORMS =" + " \\\n".join([f"\t{f}" for f in ui_files])
 
-sources = "SOURCES =" + " \\ \n".join([f"\t{f}" for f in python_files])
+sources = "SOURCES =" + " \\\n".join([f"\t{f}" for f in python_files])
 
 
-translations = "TRANSLATIONS =" + " \\ \n".join([f"\t{f}" for f in ts_files])
+translations = "TRANSLATIONS =" + " \\\n".join([f"\t{f}" for f in ts_files])
 
 # write to output file
 print(
