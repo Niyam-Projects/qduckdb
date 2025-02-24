@@ -154,7 +154,7 @@ class QduckdbPlugin(QduckdbBasePlugin):
 
         self.action_open_parquet = QAction(
             QIcon(str(DIR_PLUGIN_ROOT / "resources/images/parquet.png")),
-            self.tr("Open Parquet with DuckDB"),
+            self.tr("Open (geo)Parquet with DuckDB"),
             self.iface.mainWindow(),
         )
         self.iface.addToolBarIcon(self.action_open_parquet)
@@ -162,6 +162,7 @@ class QduckdbPlugin(QduckdbBasePlugin):
 
         # -- Menu
         self.iface.addPluginToMenu(__title__, self.action_main)
+        self.iface.addPluginToMenu(__title__, self.action_open_parquet)
         self.iface.addPluginToMenu(__title__, self.action_settings)
         self.iface.addPluginToMenu(__title__, self.action_help)
 
