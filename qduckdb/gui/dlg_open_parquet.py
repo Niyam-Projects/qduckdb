@@ -4,16 +4,16 @@ from pathlib import Path
 
 # PyQGIS
 from qgis.core import (
+    QgsApplication,
     QgsCoordinateReferenceSystem,
     QgsProject,
     QgsProviderRegistry,
+    QgsTask,
     QgsVectorLayer,
 )
 from qgis.PyQt import uic
-from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QDialog
-from qgis.utils import OverrideCursor
+from qgis.PyQt.QtWidgets import QApplication, QDialog
 
 # plugin
 from qduckdb.__about__ import DIR_PLUGIN_ROOT
@@ -40,6 +40,17 @@ class OpenParquetDialog(QDialog):
         self.qfw_local_file.setFilter("Parquet (*.parquet)")
         self.pb_open.clicked.connect(self.load_parquet)
 
+        self.progress_bar.setRange(0, 100)
+        self.progress_bar.setValue(0)
+
+        # task
+        self.task = None
+        self.tb_cancel_task.setEnabled(False)
+        self.tb_cancel_task.setIcon(
+            QIcon(QgsApplication.getThemeIcon("mTaskCancel.svg"))
+        )
+        self.tb_cancel_task.clicked.connect(self._cancel_process)
+
     @property
     def get_file_path(self) -> list[str]:
         """Returns the local file path as a list of parsed arguments.
@@ -49,30 +60,61 @@ class OpenParquetDialog(QDialog):
         """
         return shlex.split(self.qfw_local_file.filePath())
 
-    def load_parquet(self) -> None:
-        """
-        Loads a Parquet file (local or remote) and adds it as a vector layer to the map.
-        """
+    def _start_process(self):
+        self.progress_bar.setMinimum(0)
+        self.progress_bar.setMaximum(0)
+        self.progress_bar.setValue(0)
+        self.tb_cancel_task.setEnabled(True)
+        QApplication.processEvents()
 
-        duckdbProviderMetadata = QgsProviderRegistry.instance().providerMetadata(
-            "duckdb"
-        )
+    def _end_process(self):
+        self.progress_bar.setMinimum(0)
+        self.progress_bar.setMaximum(100)
+        self.progress_bar.setValue(100)
+        self.tb_cancel_task.setEnabled(False)
+        QApplication.processEvents()
+
+    def _cancel_process(self):
+        self.task.cancel()
+        self.progress_bar.setMinimum(0)
+        self.progress_bar.setMaximum(100)
+        self.progress_bar.setValue(0)
+        self.tb_cancel_task.setEnabled(False)
+        QApplication.processEvents()
+
+    def _load_parquet_task(self, task):
+        """Function executed in QgsTask to load Parquet files asynchronously."""
+        provider_metadata = QgsProviderRegistry.instance().providerMetadata("duckdb")
 
         for parquet in self.get_file_path:
-            # Is URL
+            if task.isCanceled():
+                return False
+
             if any(parquet.startswith(proto) for proto in PROTOCOLS):
                 if not is_valid_url(parquet):
                     continue
                 layer_name = "Remote parquet file"
-
-            # Local file
             else:
                 if not check_file_exists(parquet):
                     continue
                 layer_name = Path(parquet).name
 
             uri_parts = self._get_uri_parts(parquet)
-            self._add_layer_to_project(duckdbProviderMetadata, uri_parts, layer_name)
+            self._add_layer_to_project(provider_metadata, uri_parts, layer_name)
+
+        return True
+
+    def load_parquet(self):
+        """Starts the Parquet file loading process in a separate thread."""
+        self._start_process()
+
+        self.task = QgsTask.fromFunction(
+            "Loading Parquet files",
+            self._load_parquet_task,
+            on_finished=self._end_process,
+        )
+
+        QgsApplication.taskManager().addTask(self.task)
 
     def _get_uri_parts(self, path: str) -> dict:
         """
@@ -98,10 +140,10 @@ class OpenParquetDialog(QDialog):
         :param uri_parts: URI parts for the Parquet file.
         :param layer_name: Name of the layer.
         """
-        with OverrideCursor(Qt.WaitCursor):
-            uri = provider_metadata.encodeUri(uri_parts)
-            layer = QgsVectorLayer(uri, layer_name, "duckdb")
-            QgsProject.instance().addMapLayer(layer)
+
+        uri = provider_metadata.encodeUri(uri_parts)
+        layer = QgsVectorLayer(uri, layer_name, "duckdb")
+        QgsProject.instance().addMapLayer(layer)
 
         self.close()
 
