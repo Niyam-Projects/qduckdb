@@ -78,7 +78,7 @@ class OpenParquetDialog(QDialog):
             QApplication.processEvents()
 
             PlgLogger.log(
-                message="Parquet file successfully loaded.",
+                message=self.tr("Parquet file successfully loaded."),
                 log_level=3,
                 push=True,
                 duration=15,
@@ -86,7 +86,9 @@ class OpenParquetDialog(QDialog):
 
         else:
             PlgLogger.log(
-                message=f"Error during parquet loading. Trace : {str(exception)}",
+                message="Error during parquet loading. Trace : {}".format(
+                    str(exception)
+                ),
                 log_level=3,
                 push=True,
                 duration=15,
