@@ -59,14 +59,19 @@
         <translation>Ouvrir des fichiers (Geo)Parquet avec DuckDB</translation>
     </message>
     <message>
-        <location filename="../../gui/dlg_open_parquet.ui" line="86"/>
+        <location filename="../../gui/dlg_open_parquet.ui" line="45"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-style:italic;&quot;&gt;You can open one or more parquet files and choose whether or not to group the results. To do this, the plugin doesn&apos;t use QGIS&apos;s native parquet provider; a DuckDB memory base will be created to read the parquet file(s), then the plugin&apos;s QDuckDB provider will be used to create the layer in QGIS.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-style:italic;&quot;&gt;Vous pouvez ouvrir un ou plusieurs fichiers parquet et choisir de grouper ou non les résultats. Pour ce faire, le plugin n&apos;utilise pas le fournisseur de parquet natif de QGIS ; une base de mémoire DuckDB sera créée pour lire le(s) fichier(s) parquet, puis le fournisseur QDuckDB du plugin sera utilisé pour créer la couche dans QGIS.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../gui/dlg_open_parquet.ui" line="99"/>
+        <location filename="../../gui/dlg_open_parquet.ui" line="38"/>
         <source>Open</source>
         <translation>Ouvrir</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dlg_open_parquet.ui" line="100"/>
+        <source>...</source>
+        <translation>...</translation>
     </message>
 </context>
 <context>
@@ -105,12 +110,17 @@
     <message>
         <location filename="../../gui/dlg_open_parquet.py" line="129"/>
         <source>The parquet file {} does not exist.</source>
-        <translation>Le fichier parquet {} n&apos;existe pas.</translation>
+        <translation type="obsolete">Le fichier parquet {} n&apos;existe pas.</translation>
     </message>
     <message>
         <location filename="../../gui/dlg_open_parquet.py" line="148"/>
         <source>{} is not a valid URL</source>
-        <translation>{} n&apos;est pas une URL valide</translation>
+        <translation type="obsolete">{} n&apos;est pas une URL valide</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dlg_open_parquet.py" line="80"/>
+        <source>Parquet file successfully loaded.</source>
+        <translation>Fichier parquet chargé avec succès.</translation>
     </message>
 </context>
 <context>
