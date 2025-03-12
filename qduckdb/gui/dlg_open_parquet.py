@@ -18,6 +18,7 @@ from qgis.utils import OverrideCursor
 # plugin
 from qduckdb.__about__ import DIR_PLUGIN_ROOT
 from qduckdb.provider.protocols import PROTOCOLS
+from qduckdb.toolbelt.network import get_filename_from_url
 from qduckdb.toolbelt.utils import check_file_exists, is_valid_url
 
 
@@ -63,7 +64,7 @@ class OpenParquetDialog(QDialog):
             if any(parquet.startswith(proto) for proto in PROTOCOLS):
                 if not is_valid_url(parquet):
                     continue
-                layer_name = "Remote parquet file"
+                layer_name = get_filename_from_url(parquet)
 
             # Local file
             else:
