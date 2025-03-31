@@ -1,7 +1,7 @@
 #! python3  # noqa: E265
 
 """
-    Main plugin module.
+Main plugin module.
 """
 
 # standard
@@ -37,6 +37,7 @@ from qduckdb.toolbelt.log_handler import PlgLogger
 try:
     from qduckdb.gui.dlg_add_duckdb_layer import LoadDuckDBLayerDialog
     from qduckdb.gui.dlg_open_parquet import OpenParquetDialog
+    from qduckdb.processing.provider_processing import DuckdbProcessingProvider
     from qduckdb.provider.duckdb_provider import DuckdbProvider
     from qduckdb.provider.duckdb_provider_metadata import DuckdbProviderMetadata
 
@@ -166,6 +167,9 @@ class QduckdbPlugin(QduckdbBasePlugin):
         self.iface.addPluginToMenu(__title__, self.action_settings)
         self.iface.addPluginToMenu(__title__, self.action_help)
 
+        # -- Processing
+        self.initProcessing()
+
         # -- Help menu
 
         # documentation
@@ -195,6 +199,10 @@ class QduckdbPlugin(QduckdbBasePlugin):
 
         QgsProject.instance().layersWillBeRemoved.connect(self._on_layers_removal)
 
+    def initProcessing(self):
+        self.processing_provider = DuckdbProcessingProvider()
+        QgsApplication.processingRegistry().addProvider(self.processing_provider)
+
     def unload(self):
         """Cleans up when plugin is disabled/uninstalled."""
         # -- Clean up menu
@@ -208,6 +216,9 @@ class QduckdbPlugin(QduckdbBasePlugin):
 
         # -- Clean up preferences panel in QGIS settings
         self.iface.unregisterOptionsWidgetFactory(self.options_factory)
+
+        # -- Processing provider
+        QgsApplication.processingRegistry().removeProvider(self.processing_provider)
 
         # remove from QGIS help/extensions menu
         if self.action_help_plugin_menu_documentation:
