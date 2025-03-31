@@ -58,6 +58,19 @@ flake8:
     - flake8 $PROJECT_FOLDER --count --select=E9,F63,F7,F82 --show-source --statistics
     - flake8 $PROJECT_FOLDER --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
 
+mypy:
+  stage: 🐍 lint
+  image: python:${PYTHON_MINIMAL_VERSION}-slim-bullseye
+  tags:
+    - oslandia_docker
+  rules:
+    - changes:
+        - "**/*.py"
+  before_script:
+    - python -m pip install -U mypy
+  script:
+    - mypy qduckdb/
+
 # -- TEST JOBS --------------------------------------------------------------------------
 tests:build_base:
   stage: 🤞 test
