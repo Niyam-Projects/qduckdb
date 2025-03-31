@@ -34,7 +34,7 @@ except Exception:
 
     from qduckdb.__about__ import DIR_PLUGIN_ROOT
 
-    site.addsitedir(DIR_PLUGIN_ROOT / "embedded_external_libs")
+    site.addsitedir(str(DIR_PLUGIN_ROOT / "embedded_external_libs"))
     import duckdb
 
     PlgLogger.log(
@@ -80,10 +80,10 @@ class DuckDbTools:
             self.load_spatial_extension()
 
         # attributes
-        self._table_name: str = None
-        self._epsg_code: str = None
-        self._sql: str = None
-        self._extension: str = None
+        self._table_name: Optional[str] = None
+        self._epsg_code: Optional[str] = None
+        self._sql: Optional[str] = None
+        self._extension: Optional[str] = None
 
     def connect(
         self,
@@ -136,7 +136,7 @@ class DuckDbTools:
             )
 
         # check if connection is already alive
-        if self.is_connection_alive():
+        if self.is_connection_alive() and self.database_path and self.ddb_conn:
             PlgLogger.log(
                 message="An open connection to {} already exists. Use it or close it "
                 "before.".format(self.database_path.resolve()),
@@ -145,6 +145,7 @@ class DuckDbTools:
             )
             return self.ddb_conn
 
+        db_path_message = self.database_path.resolve() if self.database_path else "in memory"
         try:
             if self.database_path:
                 self.ddb_conn = duckdb.connect(
@@ -155,9 +156,6 @@ class DuckDbTools:
                 # Cannot launch in-memory database in read-only mode
                 self.ddb_conn = duckdb.connect(read_only=False)
 
-            db_path_message = (
-                self.database_path.resolve() if self.database_path else "in memory"
-            )
             PlgLogger.log(
                 message="Connection to database {} succeeded.".format(db_path_message),
                 log_level=0,
@@ -165,7 +163,7 @@ class DuckDbTools:
             )
 
             if requires_spatial:
-                self.ddb_conn.sql(query=self.SQL_QUERIES.get("spatial_load"))
+                self.ddb_conn.sql(query=self.SQL_QUERIES.get("spatial_load", ""))
                 PlgLogger.log(
                     message="Spatial extension loaded on database {}.".format(
                         db_path_message
@@ -182,7 +180,7 @@ class DuckDbTools:
         except duckdb.IOException as exc:
             PlgLogger.log(
                 "{} is not a valid database DuckDB. Trace: {}".format(
-                    self.database_path.resolve(), exc
+                    db_path_message, exc
                 ),
                 log_level=2,
                 push=True,
@@ -191,18 +189,15 @@ class DuckDbTools:
         except duckdb.ConnectionException as exc:
             PlgLogger.log(
                 "Connection to {} failed. Trace: {}".format(
-                    self.database_path.resolve(), exc
+                    db_path_message, exc
                 ),
                 log_level=2,
                 push=True,
             )
             raise exc
         except Exception as exc:
-            db_path = (
-                self.database_path.resolve() if self.database_path else "memory base"
-            )
             PlgLogger.log(
-                f"Connection to {db_path} failed for a generic reason. Trace: {exc}",
+                f"Connection to {db_path_message} failed for a generic reason. Trace: {exc}",
                 log_level=2,
                 push=True,
             )
@@ -320,7 +315,7 @@ class DuckDbTools:
 
         # handle predefined SQL queries
         if query_sql in self.SQL_QUERIES:
-            query_sql = self.SQL_QUERIES.get(query_sql)
+            query_sql = self.SQL_QUERIES.get(query_sql, "")
 
         # try to run query
         try:
@@ -328,7 +323,7 @@ class DuckDbTools:
                 database=f"{database_path.resolve()}", read_only=read_only
             ) as con:
                 if requires_spatial:
-                    con.sql(query=self.SQL_QUERIES.get("spatial_load"))
+                    con.sql(query=self.SQL_QUERIES.get("spatial_load", ""))
 
                 query_results = con.sql(query_sql)
 

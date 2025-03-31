@@ -44,7 +44,7 @@ except Exception:
 
     from qduckdb.__about__ import DIR_PLUGIN_ROOT
 
-    site.addsitedir(DIR_PLUGIN_ROOT / "embedded_external_libs")
+    site.addsitedir(str(DIR_PLUGIN_ROOT / "embedded_external_libs"))
     import duckdb
 
     from qduckdb.provider.duckdb_wrapper import DuckDbTools
@@ -318,7 +318,7 @@ class DuckdbProvider(QgsVectorDataProvider):
         """Update extent"""
         return self._extent.setMinimal()
 
-    def get_geometry_column(self) -> str:
+    def get_geometry_column(self) -> Optional[str]:
         """Returns the name of the geometry column"""
         if not self._column_geom:
             if not self._sql:
@@ -459,7 +459,9 @@ class DuckdbProvider(QgsVectorDataProvider):
 
         return results
 
-    def getFeatures(self, request=QgsFeatureRequest()) -> QgsFeature:
+    def getFeatures(
+        self, request: QgsFeatureRequest = QgsFeatureRequest()
+    ) -> QgsFeature:
         """Return next feature"""
         return QgsFeatureIterator(
             duckdb_feature_iterator.DuckdbFeatureIterator(
