@@ -19,7 +19,7 @@ class DuckdbDataItemProvider(QgsDataItemProvider):
 
     def capabilities(self):
         """Return the provider's capabilities."""
-        return QgsDataProvider.DataItemProviderCapability.Net
+        return QgsDataProvider.DataCapability.Net
 
     def createDataItem(self, path, parentItem):
         """Create and return the root DuckDB data item."""
