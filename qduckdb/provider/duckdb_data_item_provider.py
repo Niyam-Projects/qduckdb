@@ -29,11 +29,11 @@ class DuckdbDataItemProvider(QgsDataItemProvider):
 
     def createDataItem(self, path, parentItem):
         """Create and return the root DuckDB data item."""
-        root = DuckDBRootCollection()
+        root = DuckdbRootCollection()
         return root
 
 
-class DuckDBRootCollection(QgsDataCollectionItem):
+class DuckdbRootCollection(QgsDataCollectionItem):
     """Root data collection item for DuckDB."""
 
     def __init__(self):
@@ -68,12 +68,14 @@ class DuckDBRootCollection(QgsDataCollectionItem):
         connections = settings.connections
 
         for key, conn in connections.items():
-            children.append(DuckdbDataItem(self, conn["name"], conn["db_path"], key))
+            children.append(
+                DuckdbDatabaseItem(self, conn["name"], conn["db_path"], key)
+            )
 
         return children
 
 
-class DuckdbDataItem(QgsDataItem):
+class DuckdbDatabaseItem(QgsDataItem):
     def __init__(self, parent, name, db_path, sluggy_name, editable=False):
         """
         Initializes a new QgsDataItem instance.
