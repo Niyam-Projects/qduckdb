@@ -88,9 +88,30 @@ class TestDdbWrapper(unittest.TestCase):
         self.assertIn("spatial", ddb_wrapper.list_loaded_extensions())
 
     def test_list_tables(self) -> None:
-        ddb_wrapper = DuckDbTools(auto_setup_spatial=False)
-        results = ddb_wrapper.run_sql(
-            database_path=self.fixture_db_path, query_sql="list_tables"
+        """We test that the list of tables in the database is correctly returned"""
+        db_path_test = Path(__file__).parent.parent.joinpath(
+            "fixtures/unitests_database.db"
+        )
+        ddb_wrapper = DuckDbTools(auto_setup_spatial=False, database_path=db_path_test)
+        results = ddb_wrapper.list_table_in_db()
+        results.sort()
+        excepted = [
+            "building",
+            "cities",
+            "cities_population",
+            "highway",
+            "marseille",
+            "table-test",
+            "table_no_geom",
+            "table_with_column_space",
+            "table_with_float",
+            "table_with_primary_key",
+            "test_multi",
+        ]
+        excepted.sort()
+        self.assertEqual(
+            results,
+            excepted,
         )
         self.assertIsInstance(results, list)
         self.assertGreater(len(results), 0)
