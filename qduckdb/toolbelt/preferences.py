@@ -14,9 +14,14 @@ from qgis.core import QgsSettings
 import qduckdb.toolbelt.log_handler as log_hdlr
 from qduckdb.__about__ import __title__, __version__
 
+
 # ############################################################################
 # ########## Classes ###############
 # ##################################
+@dataclass
+class DuckdbConnection:
+    name: str
+    db_path: str
 
 
 @dataclass
@@ -26,6 +31,7 @@ class PlgSettingsStructure:
     # global
     debug_mode: bool = False
     version: str = __version__
+    connections: dict = None
 
 
 class PlgOptionsManager:
