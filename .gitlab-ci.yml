@@ -151,7 +151,7 @@ tests:qgis:
         - ".gitlab-ci.yml"
   parallel:
     matrix:
-      - QGIS_VERSION: ['3.34.7', 'ltr', '3.42']
+      - QGIS_VERSION: ['3.34.5', 'ltr', '3.42']
   before_script:
     # use system-site-packages to have QGIS python dependency
     - python3 -m venv .venv --system-site-packages
