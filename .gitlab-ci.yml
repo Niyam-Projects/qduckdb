@@ -154,6 +154,7 @@ tests:qgis:
       - QGIS_VERSION: ['release-3_34', 'ltr-noble', '3.42-noble']
   before_script:
     # use system-site-packages to have QGIS python dependency
+    - apt install python3-venv
     - python3 -m venv .venv --system-site-packages
     - source .venv/bin/activate
     - python3 -m pip install -U -r requirements/testing.txt
