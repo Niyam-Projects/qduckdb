@@ -138,7 +138,7 @@ tests:unit:
 
 tests:qgis:
   stage: 🤞 test
-  image: qgis/qgis:${QGIS_VERSION}-noble
+  image: qgis/qgis:${QGIS_VERSION}
   tags:
     - oslandia_docker
   rules:
@@ -151,7 +151,7 @@ tests:qgis:
         - ".gitlab-ci.yml"
   parallel:
     matrix:
-      - QGIS_VERSION: ['3.34.5', 'ltr', '3.42']
+      - QGIS_VERSION: ['3.34.5-jammy', 'ltr-noble', '3.42-noble']
   before_script:
     # use system-site-packages to have QGIS python dependency
     - python3 -m venv .venv --system-site-packages
