@@ -112,7 +112,7 @@ class LoadDuckDBLayerDialog(QDialog):
         # update table list
         self._table_combobox.clear()
         self.list_table = None
-        self._table_combobox.addItems(self.ddb_wrapper.list_table_in_db())
+        self._table_combobox.addItems(self.ddb_wrapper.list_tables_in_db())
 
     def _push_add_layer_button(self) -> None:
         if self.db_path and not self.db_path.exists():
