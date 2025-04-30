@@ -140,7 +140,7 @@ class DuckdbDatabaseItem(QgsDataItem):
         :rtype: list[str]
         """
         ddb_wrapper = DuckDbTools(self.db_path)
-        list_relations = ddb_wrapper.list_table_in_db()
+        list_relations = ddb_wrapper.list_tables_in_db()
         ddb_wrapper.close()
         return list_relations
 

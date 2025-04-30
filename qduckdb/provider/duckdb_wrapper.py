@@ -703,7 +703,7 @@ class DuckDbTools:
 
         return path, table, epsg, sql, extension, schema
 
-    def list_table_in_db(self) -> list[str]:
+    def list_tables_in_db(self) -> list[str]:
         """Returns a list of the database tables.
 
         :return: List of table

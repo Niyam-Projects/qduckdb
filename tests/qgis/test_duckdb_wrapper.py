@@ -93,7 +93,7 @@ class TestDdbWrapper(unittest.TestCase):
             "fixtures/unitests_database.db"
         )
         ddb_wrapper = DuckDbTools(auto_setup_spatial=False, database_path=db_path_test)
-        results = ddb_wrapper.list_table_in_db()
+        results = ddb_wrapper.list_tables_in_db()
         results.sort()
         excepted = [
             "building",
