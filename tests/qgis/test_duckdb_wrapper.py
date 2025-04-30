@@ -1,13 +1,13 @@
 #! python3  # noqa E265
 
 """
-    Usage from the repo root folder:
+Usage from the repo root folder:
 
-    .. code-block:: bash
-        # for whole tests
-        python -m unittest tests.unit.test_duckdb_wrapper
-        # for specific test
-        python -m unittest tests.unit.test_duckdb_wrapper.TestDdbWrapper.test_parse_uri
+.. code-block:: bash
+    # for whole tests
+    python -m unittest tests.unit.test_duckdb_wrapper
+    # for specific test
+    python -m unittest tests.unit.test_duckdb_wrapper.TestDdbWrapper.test_parse_uri
 """
 from pathlib import Path
 
