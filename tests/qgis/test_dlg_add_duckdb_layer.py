@@ -34,22 +34,6 @@ class TestDlgAddDuckdbLayer(unittest.TestCase):
         self.dialog._db_path_input.setFilePath(self.wrong_db_path.as_posix())
         self.assertEqual(self.dialog.db_path, self.wrong_db_path)
 
-    def test_list_table_in_db(self) -> None:
-        """We test that the list of tables in the database is correctly returned"""
-        self.assertIsInstance(self.dialog, LoadDuckDBLayerDialog)
-        self.dialog._db_path_input.setFilePath(self.db_path_test.as_posix())
-        self.assertEqual(
-            self.dialog.list_table_in_db().sort(),
-            [
-                "building",
-                "cities",
-                "highway",
-                "table_no_geom",
-                "table_with_primary_key",
-                "test_multi",
-            ].sort(),
-        )
-
     def test_push_add_layer_button(self) -> None:
         """Test that a layer has been added to the canvas"""
         self.dialog._db_path_input.setFilePath(self.db_path_test.as_posix())

@@ -104,34 +104,6 @@ class LoadDuckDBLayerDialog(QDialog):
         """Return the crs will"""
         return self.projection.crs()
 
-    def list_table_in_db(self) -> list[str]:
-        """return list of table
-
-        :return: List of table
-        :rtype: list
-        """
-        if not self._db_path_input.filePath():
-            return []
-
-        try:
-            if not self.list_table:
-                self.list_table = self.ddb_wrapper.run_sql(
-                    database_path=self.db_path,
-                    query_sql="list_tables",
-                    requires_spatial=False,
-                    results_fetcher="fetchall",
-                )
-
-            return [result[0] for result in self.list_table]
-
-        except Exception as exc:
-            PlgLogger.log(
-                message="Unable to retrieve list of tables. Trace: {}".format(exc),
-                log_level=2,
-                push=True,
-            )
-            return []
-
     def _add_list_table_name_to_combobox(self) -> None:
         """Add list of table to combobox"""
         # set selected path as wrapper's default database path
@@ -140,7 +112,7 @@ class LoadDuckDBLayerDialog(QDialog):
         # update table list
         self._table_combobox.clear()
         self.list_table = None
-        self._table_combobox.addItems(self.list_table_in_db())
+        self._table_combobox.addItems(self.ddb_wrapper.list_tables_in_db())
 
     def _push_add_layer_button(self) -> None:
         if self.db_path and not self.db_path.exists():
