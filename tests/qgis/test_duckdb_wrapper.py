@@ -96,17 +96,18 @@ class TestDdbWrapper(unittest.TestCase):
         results = ddb_wrapper.list_tables_in_db()
         results.sort()
         excepted = [
-            "building",
-            "cities",
-            "cities_population",
-            "highway",
-            "marseille",
-            "table-test",
-            "table_no_geom",
-            "table_with_column_space",
-            "table_with_float",
-            "table_with_primary_key",
-            "test_multi",
+            "data_schema.geodata",
+            "main.building",
+            "main.cities",
+            "main.cities_population",
+            "main.highway",
+            "main.marseille",
+            "main.table-test",
+            "main.table_no_geom",
+            "main.table_with_column_space",
+            "main.table_with_float",
+            "main.table_with_primary_key",
+            "main.test_multi",
         ]
         excepted.sort()
         self.assertEqual(
