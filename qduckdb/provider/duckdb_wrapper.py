@@ -625,7 +625,9 @@ class DuckDbTools:
             )
         self.retrieve_duckdb_extensions()
 
-    def parse_uri(self, uri: str) -> tuple[
+    def parse_uri(
+        self, uri: str
+    ) -> tuple[
         Optional[str],
         Optional[str],
         Optional[str],
