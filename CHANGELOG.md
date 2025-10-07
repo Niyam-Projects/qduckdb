@@ -16,6 +16,10 @@ Unreleased
 
 -->
 
+## 2.2.5 - 2025-09-16
+
+- Upgrade to DuckDB version 1.4.1 !195
+
 ## 2.2.4 - 2025-09-12
 
 - Correct geometry mapping for MULTIPOINT !193
