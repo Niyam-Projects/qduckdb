@@ -151,7 +151,14 @@ tests:qgis:
         - ".gitlab-ci.yml"
   parallel:
     matrix:
-      - QGIS_VERSION: ['release-3_34', 'ltr-noble', '3.42-noble']
+      - QGIS_VERSION:
+          [
+            "release-3_34",
+            "ltr-noble",
+            "3.42-noble",
+            "3.40.10-noble",
+            "3.40.11-noble",
+          ]
   before_script:
     # use system-site-packages to have QGIS python dependency
     - apt update && apt install -y python3-venv
