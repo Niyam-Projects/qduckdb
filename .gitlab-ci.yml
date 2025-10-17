@@ -158,6 +158,8 @@ tests:qgis:
             "3.42-noble",
             "3.40.10-noble",
             "3.40.11-noble",
+            "3.40.9-noble",
+            "3.40.8-noble",
           ]
   before_script:
     # use system-site-packages to have QGIS python dependency
