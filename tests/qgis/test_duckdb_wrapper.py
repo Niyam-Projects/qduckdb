@@ -1,13 +1,13 @@
 #! python3  # noqa E265
 
 """
-    Usage from the repo root folder:
+Usage from the repo root folder:
 
-    .. code-block:: bash
-        # for whole tests
-        python -m unittest tests.unit.test_duckdb_wrapper
-        # for specific test
-        python -m unittest tests.unit.test_duckdb_wrapper.TestDdbWrapper.test_parse_uri
+.. code-block:: bash
+    # for whole tests
+    python -m unittest tests.unit.test_duckdb_wrapper
+    # for specific test
+    python -m unittest tests.unit.test_duckdb_wrapper.TestDdbWrapper.test_parse_uri
 """
 from pathlib import Path
 
@@ -88,9 +88,31 @@ class TestDdbWrapper(unittest.TestCase):
         self.assertIn("spatial", ddb_wrapper.list_loaded_extensions())
 
     def test_list_tables(self) -> None:
-        ddb_wrapper = DuckDbTools(auto_setup_spatial=False)
-        results = ddb_wrapper.run_sql(
-            database_path=self.fixture_db_path, query_sql="list_tables"
+        """We test that the list of tables in the database is correctly returned"""
+        db_path_test = Path(__file__).parent.parent.joinpath(
+            "fixtures/unitests_database.db"
+        )
+        ddb_wrapper = DuckDbTools(auto_setup_spatial=False, database_path=db_path_test)
+        results = ddb_wrapper.list_tables_in_db()
+        results.sort()
+        excepted = [
+            "data_schema.geodata",
+            "main.building",
+            "main.cities",
+            "main.cities_population",
+            "main.highway",
+            "main.marseille",
+            "main.table-test",
+            "main.table_no_geom",
+            "main.table_with_column_space",
+            "main.table_with_float",
+            "main.table_with_primary_key",
+            "main.test_multi",
+        ]
+        excepted.sort()
+        self.assertEqual(
+            results,
+            excepted,
         )
         self.assertIsInstance(results, list)
         self.assertGreater(len(results), 0)

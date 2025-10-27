@@ -88,6 +88,7 @@ class DuckDbTools:
         self._epsg_code: str = None
         self._sql: str = None
         self._extension: str = None
+        self.list_table = None
 
     def connect(
         self,
@@ -212,8 +213,12 @@ class DuckDbTools:
             )
             raise exc
 
-    def close(self):
-        """Close the connection stored in class attribute."""
+    def close(self, push: bool = True):
+        """Close the connection stored in class attribute.
+
+        :param push: Push the log on bar message, defaults to True
+        :type push: bool, optional
+        """
         if (
             self.is_connection_alive()
             and isinstance(self.ddb_conn, duckdb.DuckDBPyConnection)
@@ -225,7 +230,7 @@ class DuckDbTools:
                     self.database_path.resolve()
                 ),
                 log_level=2,
-                push=True,
+                push=push,
             )
             return self.ddb_conn
 
@@ -699,3 +704,28 @@ class DuckDbTools:
         )
 
         return path, table, epsg, sql, extension, schema
+
+    def list_tables_in_db(self) -> list[str]:
+        """Returns a list of the database tables.
+
+        :return: List of table
+        :rtype: list
+        """
+        try:
+            if not self.list_table:
+                self.list_table = self.run_sql(
+                    database_path=self.database_path,
+                    query_sql="list_tables",
+                    requires_spatial=False,
+                    results_fetcher="fetchall",
+                )
+
+            return [result[0] for result in self.list_table]
+
+        except Exception as exc:
+            PlgLogger.log(
+                message="Unable to retrieve list of tables. Trace: {}".format(exc),
+                log_level=2,
+                push=True,
+            )
+            return []
