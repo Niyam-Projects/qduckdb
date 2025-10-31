@@ -228,35 +228,40 @@ class DuckdbFeatureIterator(QgsAbstractFeatureIterator):
             f.setValid(False)
             return False
 
-        f.setFields(self._provider.fields())
-        f.setValid(True)
-
+        geometry = QgsGeometry()
         if not self._request_no_geometry:
-            geometry = QgsGeometry()
             geometry.fromWkb(next_result[self.index_geom_column])
-            f.setGeometry(geometry)
-            self.geometryToDestinationCrs(f, self._transform)
-
-        f.setId(next_result[-1])
 
         # set attributes
+        attributes = []
+        indexes = []
         if self._attributes_need_conversion:
             # Some attributes need to be converted
             if self._request_sub_attributes:
                 for idx, attr_idx in enumerate(self._request.subsetOfAttributes()):
-                    attribute = self._attributes_converters[idx](next_result[idx])
-                    f.setAttribute(attr_idx, attribute)
+                    attributes.append(
+                        self._attributes_converters[idx](next_result[idx])
+                    )
+                    indexes.append(attr_idx)
             else:
-                for idx, attribute in enumerate(next_result[: self.index_geom_column]):
-                    converted_attribute = self._attributes_converters[idx](attribute)
-                    f.setAttribute(idx, converted_attribute)
+                attributes = list(next_result[: self.index_geom_column])
         else:
             # No need for conversion, the values can directly be used
             if self._request_sub_attributes:
                 for idx, attr_idx in enumerate(self._request.subsetOfAttributes()):
-                    f.setAttribute(attr_idx, next_result[idx])
+                    attributes.append(next_result[idx])
+                    indexes.append(attr_idx)
             else:
-                f.setAttributes(list(next_result[: self.index_geom_column]))
+                attributes = list(next_result[: self.index_geom_column])
+
+        if indexes:
+            f.setWithIndex(
+                next_result[-1], geometry, self._provider.fields(), indexes, attributes
+            )
+        else:
+            f.set(next_result[-1], geometry, self._provider.fields(), attributes)
+        if not geometry.isNull():
+            self.geometryToDestinationCrs(f, self._transform)
 
         self._index += 1
         return True
