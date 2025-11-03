@@ -229,7 +229,6 @@ class DuckdbFeatureIterator(QgsAbstractFeatureIterator):
             return False
 
         f.setFields(self._provider.fields())
-        f.setValid(True)
 
         if not self._request_no_geometry:
             geometry = QgsGeometry()
