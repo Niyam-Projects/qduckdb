@@ -181,7 +181,7 @@ class DuckdbFeatureIterator(QgsAbstractFeatureIterator):
                 for clause in where_clause_list[1:]:
                     where_clause += f" and {clause}"
 
-        geom_query = f"st_aswkb({geom_column}), {geom_column}, "
+        geom_query = f"st_aswkb({geom_column}), "
         self._request_no_geometry = (
             self._request.flags() & QgsFeatureRequest.Flag.NoGeometry
         )
